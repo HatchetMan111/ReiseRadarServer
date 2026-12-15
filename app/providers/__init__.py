@@ -1,4 +1,4 @@
-"""Provider-Registry: auto aus Env/Secrets, per DEALRADAR_PROVIDERS überschreibbar."""
+"""Provider-Registry: auto aus Env/Secrets, per REISERADAR_PROVIDERS überschreibbar."""
 import os
 
 from ..config import provider_status, secrets
@@ -10,7 +10,7 @@ from .serpapi import SerpApiProvider
 
 def build_providers() -> list:
     status = provider_status()
-    wanted = os.environ.get("DEALRADAR_PROVIDERS", "").strip()
+    wanted = os.environ.get("REISERADAR_PROVIDERS", "").strip()
     if wanted:
         names = {n.strip() for n in wanted.split(",") if n.strip()}
     else:

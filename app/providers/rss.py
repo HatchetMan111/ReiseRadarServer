@@ -19,7 +19,7 @@ FEEDS = {
 }
 FX_TO_EUR = {"€": 1.0, "EUR": 1.0, "£": 1.17, "GBP": 1.17, "$": 0.92, "USD": 0.92}
 PRICE_RE = re.compile(r"(€|£|\$|EUR|GBP|USD)\s?([\d][\d.,]*)")
-UA = "DealRadar/1.0 (personal deal monitor)"
+UA = "ReiseRadar/1.0 (personal deal monitor)"
 
 
 def _dest_for_title(title: str, destinations: list[dict]) -> dict | None:

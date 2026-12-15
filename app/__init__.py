@@ -1,2 +1,2 @@
-"""DealRadar – täglicher Hotel-Deal-Radar fürs Homelab."""
+"""ReiseRadar – täglicher Hotel-Deal-Radar fürs Homelab."""
 __version__ = "0.1.0"

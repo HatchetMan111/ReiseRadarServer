@@ -1,13 +1,13 @@
-# 🌙 DealRadar – täglicher Hotel-Deal-Radar (Proxmox LXC)
+# 🌙 ReiseRadar – täglicher Hotel-Deal-Radar (Proxmox LXC)
 
-**Repo:** [github.com/HatchetMan111/ReiseRadarServer](https://github.com/HatchetMan111/ReiseRadarServer) · App-Name im CT: `dealradar` · Port **8795**
+**Repo:** [github.com/HatchetMan111/ReiseRadarServer](https://github.com/HatchetMan111/ReiseRadarServer) · App-Name im CT: `reiseradar` · Port **8795**
 
 Findet automatisch die besten Hotel-Angebote für deine Wunschziele — bewertet
 nicht nach „billigstem Zimmer", sondern nach **Preisnachlass gegen den
 Ziel-Median** (Anomalie-Score). Läuft nachts im eigenen LXC, zeigt die
 Top-Deals im Dashboard und alarmiert optional per Telegram.
 
-![Dashboard (Demo-Daten)](dashboard-demo.png)
+![Dashboard (Demo-Daten)](reiseradar-dashboard-demo.png)
 
 ## Was es ist
 
@@ -29,7 +29,7 @@ nachts (Scheduler, Standard 24 h)
 Per Einzeiler:
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ReiseRadarServer/main/install/dealradar.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ReiseRadarServer/main/install/reiseradar.sh)"
 ```
 
 Oder aus einem lokalen Clone auf dem Host (nimmt die lokalen Quellen):
@@ -37,21 +37,21 @@ Oder aus einem lokalen Clone auf dem Host (nimmt die lokalen Quellen):
 ```bash
 git clone https://github.com/HatchetMan111/ReiseRadarServer.git
 cd ReiseRadarServer
-bash install/dealradar.sh --demo        # --demo = Beispielangebote zum Kennenlernen
+bash install/reiseradar.sh --demo        # --demo = Beispielangebote zum Kennenlernen
 ```
 
 Der Installer erstellt einen unprivilegierten LXC (nächste freie ID,
 Template debian-12, Storage automatisch — `data`/`local-lvm` bevorzugt),
-installiert die App nach `/opt/dealradar`, Daten nach `/var/lib/dealradar`
-(`config.json`, `deals.db`), Secrets nach `/etc/dealradar/dealradar.env`
-und startet den systemd-Dienst `dealradar` auf Port **8795**.
+installiert die App nach `/opt/reiseradar`, Daten nach `/var/lib/reiseradar`
+(`config.json`, `deals.db`), Secrets nach `/etc/reiseradar/reiseradar.env`
+und startet den systemd-Dienst `reiseradar` auf Port **8795**.
 
 ### Optionen
 
 | Flag | Bedeutung |
 |---|---|
 | `--id ID` | Container-ID (Default: nächste freie) |
-| `--hostname NAME` | Default `dealradar` |
+| `--hostname NAME` | Default `reiseradar` |
 | `--port PORT` | Web-Port (Default 8795) |
 | `--ip CIDR --gw IP` | Statische IP statt DHCP |
 | `--storage NAME` `--memory MB` `--cores N` `--disk GB` | Ressourcen |
@@ -71,7 +71,7 @@ und startet den systemd-Dienst `dealradar` auf Port **8795**.
 
 ## Konfiguration
 
-`config.json` im CT (`/var/lib/dealradar/config.json`), per Dashboard-Umweg
+`config.json` im CT (`/var/lib/reiseradar/config.json`), per Dashboard-Umweg
 oder `PUT /api/config` änderbar. Enthält u. a.:
 
 - `destinations`: Ziele mit `name`, Aliasen (für RSS-Erkennung),
@@ -83,7 +83,7 @@ oder `PUT /api/config` änderbar. Enthält u. a.:
 - `scan_interval_hours`: Standard 24
 - `notify_min_discount_pct` / `notify_min_score`: Alarm-Schwellen (Telegram)
 
-Secrets stehen **nur** in `/etc/dealradar/dealradar.env` (chmod 600) —
+Secrets stehen **nur** in `/etc/reiseradar/reiseradar.env` (chmod 600) —
 nie in der config.json und nie in API-Antworten.
 
 ## Provider & Kosten
@@ -115,20 +115,20 @@ und werden im Scoring separat gekennzeichnet (`package_est_7n`).
 ## Betrieb
 
 ```bash
-pct exec <ID> -- systemctl status dealradar
-pct exec <ID> -- journalctl -u dealradar -f
-pct exec <ID> -- nano /var/lib/dealradar/config.json
-pct exec <ID> -- nano /etc/dealradar/dealradar.env   # danach: systemctl restart dealradar
+pct exec <ID> -- systemctl status reiseradar
+pct exec <ID> -- journalctl -u reiseradar -f
+pct exec <ID> -- nano /var/lib/reiseradar/config.json
+pct exec <ID> -- nano /etc/reiseradar/reiseradar.env   # danach: systemctl restart reiseradar
 ```
 
-Daten: `/var/lib/dealradar/deals.db` (SQLite), Konfig daneben.
+Daten: `/var/lib/reiseradar/deals.db` (SQLite), Konfig daneben.
 Nach `--update` bleiben beide erhalten.
 
 ## Entwicklung & Tests
 
 ```bash
 python3 -m venv venv && venv/bin/pip install -r requirements-dev.txt
-DEALRADAR_DEMO_MODE=1 venv/bin/python -m pytest tests -q     # 11 Unit/API-Tests
+REISERADAR_DEMO_MODE=1 venv/bin/python -m pytest tests -q     # 11 Unit/API-Tests
 
 bash harness/run.sh                                          # 33 Mock-Installer-Checks
 ```

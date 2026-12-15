@@ -5,7 +5,7 @@ from .config import secrets
 
 
 def format_digest(deals: list[dict]) -> str:
-    lines = ["☀️ *DealRadar – Top-Angebote*", ""]
+    lines = ["☀️ *ReiseRadar – Top-Angebote*", ""]
     for i, d in enumerate(deals, 1):
         disc = f" (−{d['discount_pct']:.0f} % vs. Median)" if d.get("discount_pct") else ""
         hotel = d["hotel"].replace("*", "").replace("_", " ")

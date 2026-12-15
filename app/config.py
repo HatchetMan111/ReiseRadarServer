@@ -35,7 +35,7 @@ DEFAULT_CONFIG = {
 
 
 def data_dir() -> Path:
-    p = Path(os.environ.get("DEALRADAR_DATA_DIR", str(APP_DIR / "data")))
+    p = Path(os.environ.get("REISERADAR_DATA_DIR", str(APP_DIR / "data")))
     p.mkdir(parents=True, exist_ok=True)
     return p
 
@@ -70,13 +70,13 @@ def secrets() -> dict:
         "serpapi_key": os.environ.get("SERPAPI_KEY", ""),
         "telegram_bot_token": os.environ.get("TELEGRAM_BOT_TOKEN", ""),
         "telegram_chat_id": os.environ.get("TELEGRAM_CHAT_ID", ""),
-        "api_token": os.environ.get("DEALRADAR_API_TOKEN", ""),
+        "api_token": os.environ.get("REISERADAR_API_TOKEN", ""),
     }
 
 
 def provider_status() -> dict:
     s = secrets()
-    demo = os.environ.get("DEALRADAR_DEMO_MODE", "") == "1"
+    demo = os.environ.get("REISERADAR_DEMO_MODE", "") == "1"
     return {
         "demo": demo,
         "rss": True,
@@ -90,6 +90,6 @@ def provider_status() -> dict:
 
 def port() -> int:
     try:
-        return int(os.environ.get("DEALRADAR_PORT", "8795"))
+        return int(os.environ.get("REISERADAR_PORT", "8795"))
     except ValueError:
         return 8795

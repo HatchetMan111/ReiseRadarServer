@@ -1,4 +1,4 @@
-"""DealRadar – täglicher Hotel-Deal-Radar (FastAPI).
+"""ReiseRadar – täglicher Hotel-Deal-Radar (FastAPI).
 
 Scan-Ablauf: Fenster (Ziel × flexible Daten) an Provider geben → Angebote
 mit Baseline-Score in SQLite schreiben → Top-Deals im Dashboard →
@@ -138,18 +138,18 @@ def _scheduler_loop() -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    if os.environ.get("DEALRADAR_AUTO_SCAN", "1") == "1":
-        threading.Thread(target=_scheduler_loop, daemon=True, name="dealradar-scheduler").start()
+    if os.environ.get("REISERADAR_AUTO_SCAN", "1") == "1":
+        threading.Thread(target=_scheduler_loop, daemon=True, name="reiseradar-scheduler").start()
     yield
 
 
-app = FastAPI(title="DealRadar", version=VERSION, lifespan=lifespan)
+app = FastAPI(title="ReiseRadar", version=VERSION, lifespan=lifespan)
 
 
 def require_token(request: Request) -> None:
     token = secrets()["api_token"]
     if token and request.headers.get("X-Api-Token") != token:
-        raise HTTPException(status_code=401, detail="X-Api-Token fehlt/falsch (DEALRADAR_API_TOKEN)")
+        raise HTTPException(status_code=401, detail="X-Api-Token fehlt/falsch (REISERADAR_API_TOKEN)")
 
 
 @app.get("/api/health")
@@ -228,4 +228,4 @@ if _static.exists():
 @app.get("/", include_in_schema=False)
 def index():
     f = _static / "index.html"
-    return FileResponse(str(f)) if f.exists() else {"name": "DealRadar", "version": VERSION}
+    return FileResponse(str(f)) if f.exists() else {"name": "ReiseRadar", "version": VERSION}

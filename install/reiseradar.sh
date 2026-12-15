@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  🌙 DealRadar – One-Click-Installer (Proxmox VE)
+#  🌙 ReiseRadar – One-Click-Installer (Proxmox VE)
 #  https://github.com/HatchetMan111/ReiseRadarServer
 #
 #  Erstellt einen unprivilegierten LXC-Container und installiert darin
-#  DealRadar: den täglichen Hotel-Deal-Radar fürs Homelab (eigene Entwicklung,
+#  ReiseRadar: den täglichen Hotel-Deal-Radar fürs Homelab (eigene Entwicklung,
 #  Python/FastAPI + SQLite). Er scannt nachts flexible Reisefenster, bewertet
 #  Angebote gegen den Ziel-Median (Anomalie-Score) und zeigt die Top-Deals
 #  im Dashboard (Standard-Port 8795) – optional mit Telegram-Alarm.
@@ -15,7 +15,7 @@
 #    - SerpApi     SERPAPI_KEY (Google Hotels, zur Verifikation)
 #
 #  Installation (auf dem Proxmox-Host als root):
-#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ReiseRadarServer/main/install/dealradar.sh)"
+#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ReiseRadarServer/main/install/reiseradar.sh)"
 #
 #  Mit Optionen (hinter dem schließenden Anführungszeichen):
 #    ... " --id 240 --port 8795 --demo
@@ -29,17 +29,17 @@ set -Eeuo pipefail
 
 # ── Defaults ────────────────────────────────────────────────────────────────
 INSTALLER_VERSION="1.0.0"
-APP_NAME="dealradar"
+APP_NAME="reiseradar"
 REPO_OWNER="HatchetMan111"
 REPO_NAME="ReiseRadarServer"
 REPO_REF="main"
-APP_DIR="/opt/dealradar"
-DATA_DIR="/var/lib/dealradar"
-CONF_DIR="/etc/dealradar"
-UNIT_FILE="/etc/systemd/system/dealradar.service"
-SERVICE_USER="dealradar"
+APP_DIR="/opt/reiseradar"
+DATA_DIR="/var/lib/reiseradar"
+CONF_DIR="/etc/reiseradar"
+UNIT_FILE="/etc/systemd/system/reiseradar.service"
+SERVICE_USER="reiseradar"
 CT_ID=""
-CT_HOSTNAME="dealradar"
+CT_HOSTNAME="reiseradar"
 CT_STORAGE=""
 CT_ROOTFS=8
 CT_CORES=1
@@ -59,12 +59,12 @@ TREG_TOKEN="${TREG_TOKEN:-}"
 SERPAPI_KEY="${SERPAPI_KEY:-}"
 TELEGRAM_BOT_TOKEN="${TELEGRAM_BOT_TOKEN:-}"
 TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID:-}"
-DEALRADAR_API_TOKEN="${DEALRADAR_API_TOKEN:-}"
+REISERADAR_API_TOKEN="${REISERADAR_API_TOKEN:-}"
 SOURCE_TARBALL_URL="https://codeload.github.com/${REPO_OWNER}/${REPO_NAME}/tar.gz/refs/heads/${REPO_REF}"
 TMP_DIR=""
 LOG_FILE="/tmp/${APP_NAME}-installer-$(date +%Y%m%d-%H%M%S).log"
 # shellcheck disable=SC2016
-ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ReiseRadarServer/main/install/dealradar.sh)"'
+ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ReiseRadarServer/main/install/reiseradar.sh)"'
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
 BLUE='\033[0;34m'; CYAN='\033[0;36m'; NC='\033[0m'; BOLD='\033[1m'
@@ -78,7 +78,7 @@ header(){ echo -e "\n${CYAN}${BOLD}━━━ $1 ━━━${NC}"; }
 
 usage() {
   cat <<EOF
-DealRadar-Installer v${INSTALLER_VERSION}
+ReiseRadar-Installer v${INSTALLER_VERSION}
 
 Aufruf:
   $ONE_LINER
@@ -86,7 +86,7 @@ Aufruf:
 
 Optionen:
   --id ID                 Container-ID (Default: nächste frei, per pvesh)
-  --hostname NAME         Hostname im CT (Default: dealradar)
+  --hostname NAME         Hostname im CT (Default: reiseradar)
   --storage NAME          Storage für rootfs (Default: automatisch)
   --memory MB             RAM (Default: 1024)
   --cores N               CPU-Kerne (Default: 1)
@@ -109,8 +109,8 @@ Optionen:
   -h, --help              Diese Hilfe
 
 Hinweis: Keys lieber als Umgebungsvariablen übergeben oder danach in
-  pct exec <ID> -- nano $CONF_DIR/dealradar.env
-eintragen (dann: systemctl restart dealradar im CT).
+  pct exec <ID> -- nano $CONF_DIR/reiseradar.env
+eintragen (dann: systemctl restart reiseradar im CT).
 EOF
 }
 
@@ -134,7 +134,7 @@ while [[ $# -gt 0 ]]; do
     --serpapi-key) SERPAPI_KEY="${2:-}"; shift 2 ;;
     --telegram-token) TELEGRAM_BOT_TOKEN="${2:-}"; shift 2 ;;
     --telegram-chat) TELEGRAM_CHAT_ID="${2:-}"; shift 2 ;;
-    --api-token) DEALRADAR_API_TOKEN="${2:-}"; shift 2 ;;
+    --api-token) REISERADAR_API_TOKEN="${2:-}"; shift 2 ;;
     --update) MODE="update"; shift ;;
     --uninstall) MODE="uninstall"; shift ;;
     --status) MODE="status"; shift ;;
@@ -166,7 +166,7 @@ trap on_error ERR
 
 # ── Helfer ──────────────────────────────────────────────────────────────────
 check_root() {
-  if [[ "$(id -u)" != "0" && "${DEALRADAR_ALLOW_NONROOT:-0}" != "1" ]]; then
+  if [[ "$(id -u)" != "0" && "${REISERADAR_ALLOW_NONROOT:-0}" != "1" ]]; then
     die "Bitte als root auf dem Proxmox-Host ausführen."
   fi
 }
@@ -247,19 +247,19 @@ source_tarball() {
 write_inner_script() {
   cat > "$TMP_DIR/setup-inner.sh" <<'INNER'
 #!/usr/bin/env bash
-# DealRadar CT-Installer (wird per pct push in den Container kopiert)
+# ReiseRadar CT-Installer (wird per pct push in den Container kopiert)
 set -Eeuo pipefail
-APP_DIR="${APP_DIR:-/opt/dealradar}"
-DATA_DIR="${DATA_DIR:-/var/lib/dealradar}"
-CONF_DIR="${CONF_DIR:-/etc/dealradar}"
-UNIT_FILE="${UNIT_FILE:-/etc/systemd/system/dealradar.service}"
-SERVICE_USER="${SERVICE_USER:-dealradar}"
+APP_DIR="${APP_DIR:-/opt/reiseradar}"
+DATA_DIR="${DATA_DIR:-/var/lib/reiseradar}"
+CONF_DIR="${CONF_DIR:-/etc/reiseradar}"
+UNIT_FILE="${UNIT_FILE:-/etc/systemd/system/reiseradar.service}"
+SERVICE_USER="${SERVICE_USER:-reiseradar}"
 PORT="${PORT:-8795}"
 MODE="${MODE:-install}"
-SRC_TGZ="${SRC_TGZ:-/tmp/dealradar-src.tgz}"
-ENV_FILE="${CONF_DIR}/dealradar.env"
+SRC_TGZ="${SRC_TGZ:-/tmp/reiseradar-src.tgz}"
+ENV_FILE="${CONF_DIR}/reiseradar.env"
 
-echo "== DealRadar im Container ($MODE) =="
+echo "== ReiseRadar im Container ($MODE) =="
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq python3 python3-venv python3-pip curl ca-certificates tar >/dev/null
@@ -293,7 +293,7 @@ fi
 
 # Config: nur beim Erststart anlegen (Update überschreibt sie nie)
 if [[ ! -f "$DATA_DIR/config.json" ]]; then
-  DEALRADAR_DATA_DIR="$DATA_DIR" PYTHONPATH="$APP_DIR" "$APP_DIR/venv/bin/python" -c \
+  REISERADAR_DATA_DIR="$DATA_DIR" PYTHONPATH="$APP_DIR" "$APP_DIR/venv/bin/python" -c \
     "from app.config import DEFAULT_CONFIG, save_config; save_config(DEFAULT_CONFIG)"
   echo "config.json (Defaults) angelegt"
 fi
@@ -308,20 +308,20 @@ write_kv() {
   mv "${ENV_FILE}.tmp" "$ENV_FILE"
   printf '%s=%s\n' "$key" "$val" >> "$ENV_FILE"
 }
-write_kv DEALRADAR_PORT "$PORT"
-write_kv DEALRADAR_DEMO_MODE "${DEALRADAR_DEMO_MODE:-}"
+write_kv REISERADAR_PORT "$PORT"
+write_kv REISERADAR_DEMO_MODE "${REISERADAR_DEMO_MODE:-}"
 write_kv DATAFORSEO_LOGIN "${DATAFORSEO_LOGIN:-}"
 write_kv DATAFORSEO_PASSWORD "${DATAFORSEO_PASSWORD:-}"
 write_kv TREG_TOKEN "${TREG_TOKEN:-}"
 write_kv SERPAPI_KEY "${SERPAPI_KEY:-}"
 write_kv TELEGRAM_BOT_TOKEN "${TELEGRAM_BOT_TOKEN:-}"
 write_kv TELEGRAM_CHAT_ID "${TELEGRAM_CHAT_ID:-}"
-write_kv DEALRADAR_API_TOKEN "${DEALRADAR_API_TOKEN:-}"
+write_kv REISERADAR_API_TOKEN "${REISERADAR_API_TOKEN:-}"
 chmod 600 "$ENV_FILE" || true
 
 cat > "$UNIT_FILE" <<UNIT
 [Unit]
-Description=DealRadar – taeglicher Hotel-Deal-Radar
+Description=ReiseRadar – taeglicher Hotel-Deal-Radar
 After=network-online.target
 Wants=network-online.target
 
@@ -330,7 +330,7 @@ Type=simple
 User=$SERVICE_USER
 WorkingDirectory=$APP_DIR
 Environment=PYTHONPATH=$APP_DIR
-Environment=DEALRADAR_DATA_DIR=$DATA_DIR
+Environment=REISERADAR_DATA_DIR=$DATA_DIR
 EnvironmentFile=$ENV_FILE
 ExecStart=$APP_DIR/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port $PORT
 Restart=on-failure
@@ -348,27 +348,27 @@ chown -R "$SERVICE_USER":"$SERVICE_USER" "$APP_DIR" "$DATA_DIR" 2>/dev/null || t
 
 systemctl daemon-reload
 if [[ "$MODE" == "update" ]]; then
-  systemctl restart dealradar
+  systemctl restart reiseradar
 else
-  systemctl enable --now dealradar
+  systemctl enable --now reiseradar
 fi
 
 # Health-Warte (max ~60 s)
 for i in $(seq 1 30); do
   if curl -fsS --max-time 4 "http://127.0.0.1:${PORT}/api/health" >/dev/null 2>&1; then
-    echo "DEALRADAR_HEALTH_OK"
+    echo "REISERADAR_HEALTH_OK"
     exit 0
   fi
   sleep 2
 done
 echo "FEHLER: Health-Check auf Port $PORT nach 60 s weiterhin fehlgeschlagen" >&2
-journalctl -u dealradar -e --no-pager 2>/dev/null | tail -40 >&2 || true
+journalctl -u reiseradar -e --no-pager 2>/dev/null | tail -40 >&2 || true
 exit 1
 INNER
 }
 
 install_or_update() {
-  header "DealRadar ${MODE} (CT $CT_ID)"
+  header "ReiseRadar ${MODE} (CT $CT_ID)"
   local src_tgz; src_tgz=$(source_tarball)
   write_inner_script
 
@@ -379,10 +379,20 @@ install_or_update() {
     info "Storage: $storage · Template: $tmpl"
     net0="name=eth0,bridge=$CT_BRIDGE,ip=$CT_IP"
     [[ -n "$CT_GATEWAY" ]] && net0="$net0,gw=$CT_GATEWAY"
-    pct create "$CT_ID" --hostname "$CT_HOSTNAME" --template "local:vztmpl/$tmpl" \
-      --storage "$storage" --cores "$CT_CORES" --memory "$CT_MEMORY" --swap "$CT_SWAP" \
-      --rootfs "${storage}:${CT_ROOTFS}" --net0 "$net0" --ostype debian \
-      --unprivileged 1 --start 1
+    # ACHTUNG: ostemplate ist POSITIONAL (pct create <vmid> <ostemplate>),
+    # es gibt kein --template-Flag (sonst: "400 not enough arguments").
+    pct create "$CT_ID" "local:vztmpl/$tmpl" \
+      --hostname "$CT_HOSTNAME" \
+      --cores "$CT_CORES" --memory "$CT_MEMORY" --swap "$CT_SWAP" \
+      --rootfs "${storage}:${CT_ROOTFS}" --net0 "$net0" \
+      --unprivileged 1 --features keyctl=1 --onboot 1 --start 1
+    # Exit-0-Täuschung: --start kann fehlschlagen, ohne Fehler zu melden.
+    if ! ct_is_running "$CT_ID"; then
+      warn "Container $CT_ID läuft nicht – versuche pct start …"
+      pct start "$CT_ID" || true
+      sleep 2
+      ct_is_running "$CT_ID" || die "Container $CT_ID startet nicht (Architektur/Template prüfen: pct start $CT_ID)"
+    fi
     ok "Container $CT_ID erstellt und gestartet"
   else
     ct_is_running "$CT_ID" || { info "Starte Container $CT_ID …"; pct start "$CT_ID" || true; }
@@ -391,36 +401,36 @@ install_or_update() {
   CT_IP_ADDR=$(wait_for_ct_ip "$CT_ID")
   info "Container-IP: $CT_IP_ADDR"
 
-  pct push "$CT_ID" "$src_tgz" /tmp/dealradar-src.tgz
+  pct push "$CT_ID" "$src_tgz" /tmp/reiseradar-src.tgz
   pct push "$CT_ID" "$TMP_DIR/setup-inner.sh" /root/setup-inner.sh
   info "Installiere im Container (kann 1–3 Min. dauern) …"
   pct exec "$CT_ID" -- env \
     MODE="$MODE" APP_DIR="$APP_DIR" DATA_DIR="$DATA_DIR" CONF_DIR="$CONF_DIR" \
     UNIT_FILE="$UNIT_FILE" SERVICE_USER="$SERVICE_USER" PORT="$PORT" \
-    DEALRADAR_DEMO_MODE="$DEMO_MODE" \
+    REISERADAR_DEMO_MODE="$DEMO_MODE" \
     DATAFORSEO_LOGIN="$DATAFORSEO_LOGIN" DATAFORSEO_PASSWORD="$DATAFORSEO_PASSWORD" \
     TREG_TOKEN="$TREG_TOKEN" SERPAPI_KEY="$SERPAPI_KEY" \
     TELEGRAM_BOT_TOKEN="$TELEGRAM_BOT_TOKEN" TELEGRAM_CHAT_ID="$TELEGRAM_CHAT_ID" \
-    DEALRADAR_API_TOKEN="$DEALRADAR_API_TOKEN" \
+    REISERADAR_API_TOKEN="$REISERADAR_API_TOKEN" \
     bash /root/setup-inner.sh
 
-  ok "DealRadar läuft: http://${CT_IP_ADDR}:${PORT}"
+  ok "ReiseRadar läuft: http://${CT_IP_ADDR}:${PORT}"
   echo ""
   echo "  Dashboard : http://${CT_IP_ADDR}:${PORT}"
-  echo "  Status    : pct exec $CT_ID -- systemctl status dealradar"
-  echo "  Logs      : pct exec $CT_ID -- journalctl -u dealradar -f"
+  echo "  Status    : pct exec $CT_ID -- systemctl status reiseradar"
+  echo "  Logs      : pct exec $CT_ID -- journalctl -u reiseradar -f"
   echo "  Config    : pct exec $CT_ID -- nano $DATA_DIR/config.json"
-  echo "  Secrets   : pct exec $CT_ID -- nano $CONF_DIR/dealradar.env  (danach: systemctl restart dealradar)"
+  echo "  Secrets   : pct exec $CT_ID -- nano $CONF_DIR/reiseradar.env  (danach: systemctl restart reiseradar)"
   echo "  Update    : $ONE_LINER --update"
   echo "  Installer-Log: $LOG_FILE"
 }
 
 do_status() {
-  header "DealRadar Status"
+  header "ReiseRadar Status"
   [[ -n "$CT_ID" ]] || die "Kein Container gefunden (Hostname $CT_HOSTNAME)"
   pct status "$CT_ID" || true
   if ct_is_running "$CT_ID"; then
-    info "Service: $(pct exec "$CT_ID" -- systemctl is-active dealradar 2>/dev/null || echo unbekannt)"
+    info "Service: $(pct exec "$CT_ID" -- systemctl is-active reiseradar 2>/dev/null || echo unbekannt)"
     pct exec "$CT_ID" -- curl -fsS --max-time 5 "http://127.0.0.1:${PORT}/api/health" 2>/dev/null || \
       warn "Health-Endpunkt nicht erreichbar auf Port $PORT"
     echo ""
@@ -430,7 +440,7 @@ do_status() {
 }
 
 do_uninstall() {
-  header "DealRadar Deinstallation"
+  header "ReiseRadar Deinstallation"
   [[ -n "$CT_ID" ]] || die "Kein Container gefunden (Hostname $CT_HOSTNAME)"
   if [[ "${ASSUME_YES:-false}" != "true" ]]; then
     read -r -p "Container $CT_ID ($CT_HOSTNAME) wirklich löschen? [y/N] " ans
@@ -442,7 +452,7 @@ do_uninstall() {
 }
 
 # ── Hauptablauf ─────────────────────────────────────────────────────────────
-echo -e "${CYAN}${BOLD}🌙 DealRadar – Installer v${INSTALLER_VERSION}${NC}"
+echo -e "${CYAN}${BOLD}🌙 ReiseRadar – Installer v${INSTALLER_VERSION}${NC}"
 check_root
 check_commands
 TMP_DIR=$(mktemp -d)

@@ -1,4 +1,4 @@
-"""DealRadar-Tests: API, Scoring, Provider-Parser, Auth, Config.”"""
+"""ReiseRadar-Tests: API, Scoring, Provider-Parser, Auth, Config.”"""
 import os
 
 from app.providers.base import extract_number
@@ -113,7 +113,7 @@ def test_config_put_and_validation(client):
 
 
 def test_api_token_guard(client, monkeypatch):
-    monkeypatch.setenv("DEALRADAR_API_TOKEN", "test-secret")
+    monkeypatch.setenv("REISERADAR_API_TOKEN", "test-secret")
     assert client.post("/api/scan").status_code == 401
     assert client.post("/api/scan", headers={"X-Api-Token": "test-secret"}).status_code == 200
-    monkeypatch.delenv("DEALRADAR_API_TOKEN")
+    monkeypatch.delenv("REISERADAR_API_TOKEN")

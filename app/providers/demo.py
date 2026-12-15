@@ -1,4 +1,4 @@
-"""Demo-Provider: deterministische Beispielangebote (DEALRADAR_DEMO_MODE=1).
+"""Demo-Provider: deterministische Beispielangebote (REISERADAR_DEMO_MODE=1).
 
 Erzeugt pro Fenster 3 Angebote um den Basispreis des Ziels; jeder ~4. Treffer
 ist ein eingebauter Preis-Ausreißer (-30…-45 %), damit Scoring/Digest sofort
