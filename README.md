@@ -1,5 +1,7 @@
 # 🌙 DealRadar – täglicher Hotel-Deal-Radar (Proxmox LXC)
 
+**Repo:** [github.com/HatchetMan111/ReiseRadarServer](https://github.com/HatchetMan111/ReiseRadarServer) · App-Name im CT: `dealradar` · Port **8795**
+
 Findet automatisch die besten Hotel-Angebote für deine Wunschziele — bewertet
 nicht nach „billigstem Zimmer", sondern nach **Preisnachlass gegen den
 Ziel-Median** (Anomalie-Score). Läuft nachts im eigenen LXC, zeigt die
@@ -24,17 +26,17 @@ nachts (Scheduler, Standard 24 h)
 
 ## Installation (Proxmox-Host, als root)
 
-Per Einzeiler (Repo muss auf GitHub liegen):
+Per Einzeiler:
 
 ```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DealRadar-Proxmox/main/install/dealradar.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ReiseRadarServer/main/install/dealradar.sh)"
 ```
 
 Oder aus einem lokalen Clone auf dem Host (nimmt die lokalen Quellen):
 
 ```bash
-git clone https://github.com/HatchetMan111/DealRadar-Proxmox.git
-cd DealRadar-Proxmox
+git clone https://github.com/HatchetMan111/ReiseRadarServer.git
+cd ReiseRadarServer
 bash install/dealradar.sh --demo        # --demo = Beispielangebote zum Kennenlernen
 ```
 

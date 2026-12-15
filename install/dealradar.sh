@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  🌙 DealRadar – One-Click-Installer (Proxmox VE)
-#  https://github.com/HatchetMan111/DealRadar-Proxmox
+#  https://github.com/HatchetMan111/ReiseRadarServer
 #
 #  Erstellt einen unprivilegierten LXC-Container und installiert darin
 #  DealRadar: den täglichen Hotel-Deal-Radar fürs Homelab (eigene Entwicklung,
@@ -15,7 +15,7 @@
 #    - SerpApi     SERPAPI_KEY (Google Hotels, zur Verifikation)
 #
 #  Installation (auf dem Proxmox-Host als root):
-#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DealRadar-Proxmox/main/install/dealradar.sh)"
+#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ReiseRadarServer/main/install/dealradar.sh)"
 #
 #  Mit Optionen (hinter dem schließenden Anführungszeichen):
 #    ... " --id 240 --port 8795 --demo
@@ -31,7 +31,7 @@ set -Eeuo pipefail
 INSTALLER_VERSION="1.0.0"
 APP_NAME="dealradar"
 REPO_OWNER="HatchetMan111"
-REPO_NAME="DealRadar-Proxmox"
+REPO_NAME="ReiseRadarServer"
 REPO_REF="main"
 APP_DIR="/opt/dealradar"
 DATA_DIR="/var/lib/dealradar"
@@ -64,7 +64,7 @@ SOURCE_TARBALL_URL="https://codeload.github.com/${REPO_OWNER}/${REPO_NAME}/tar.g
 TMP_DIR=""
 LOG_FILE="/tmp/${APP_NAME}-installer-$(date +%Y%m%d-%H%M%S).log"
 # shellcheck disable=SC2016
-ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/DealRadar-Proxmox/main/install/dealradar.sh)"'
+ONE_LINER='bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ReiseRadarServer/main/install/dealradar.sh)"'
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
 BLUE='\033[0;34m'; CYAN='\033[0;36m'; NC='\033[0m'; BOLD='\033[1m'
